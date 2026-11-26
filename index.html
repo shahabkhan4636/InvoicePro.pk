@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvoicePro.pk — Free Invoice Generator for Freelancers | Shahab Khan</title>
+<meta name="description" content="Create professional invoices in seconds. Free invoice generator with logo, tax, discount, multi-currency and instant PDF download. Built by Shahab Khan.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel2:#1c2431;--line:rgba(255,255,255,.09);
+  --text:#e6edf3;--muted:#8b949e;--accent:#2f81f7;--accent2:#7c3aed;
+  --green:#3fb950;--red:#f85149;--amber:#d29922;
+}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.55;
+  background-image:radial-gradient(circle at 0% 0%,rgba(47,129,247,.10),transparent 40%),
+                   radial-gradient(circle at 100% 0%,rgba(124,58,237,.10),transparent 40%);
+}
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px 22px;background:rgba(13,17,23,.88);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.06rem;letter-spacing:-.3px}
+.brand .mark{
+  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:1rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 14px rgba(47,129,247,.35)
+}
+.brand em{color:var(--accent);font-style:normal}
+.spacer{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:9px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:.86rem;font-weight:600;
+  cursor:pointer;transition:.18s;font-family:inherit;white-space:nowrap
+}
+.btn:hover{background:#26303f;border-color:rgba(255,255,255,.18)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#1f6feb);border-color:transparent;color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.green{background:linear-gradient(135deg,#238636,#2ea043);border-color:transparent;color:#fff}
+.btn.danger{color:#ff9492;border-color:rgba(248,81,73,.35);background:rgba(248,81,73,.09)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 11px;font-size:.79rem}
+.icon-btn{width:30px;height:30px;padding:0;border-radius:7px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;font-size:.9rem}
+.icon-btn:hover{color:var(--red);border-color:rgba(248,81,73,.4)}
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:minmax(380px,1fr) minmax(420px,1.05fr);gap:22px;padding:22px;align-items:start}
+@media(max-width:1080px){.layout{grid-template-columns:1fr}}
+/* ---------- form ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)
+}
+.panel-head h2{font-size:.92rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.panel-body{padding:16px}
+.sec{border-bottom:1px solid var(--line);padding:16px}
+.sec:last-child{border-bottom:none}
+.sec-title{
+  font-size:.73rem;font-weight:800;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);
+  margin-bottom:11px;display:flex;align-items:center;gap:7px
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:520px){.grid2,.grid3{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.76rem;color:var(--muted);font-weight:600}
+.field input,.field textarea,.field select{
+  padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:#0b0f16;color:var(--text);
+  font-size:.87rem;font-family:inherit;outline:none;transition:.18s;width:100%
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,129,247,.14)}
+.field textarea{resize:vertical;min-height:62px}
+.field input::placeholder,.field textarea::placeholder{color:#4d5764}
+.logo-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.logo-prev{
+  width:62px;height:62px;border-radius:10px;border:1.5px dashed var(--line);display:grid;place-items:center;
+  font-size:1.4rem;color:var(--muted);overflow:hidden;flex-shrink:0;background:#0b0f16
+}
+.logo-prev img{width:100%;height:100%;object-fit:contain;padding:4px}
+/* items table */
+.items{display:flex;flex-direction:column;gap:9px}
+.item-row{display:grid;grid-template-columns:1fr 62px 88px 78px 30px;gap:7px;align-items:center}
+.item-row input{padding:8px 9px;border-radius:7px;border:1px solid var(--line);background:#0b0f16;color:var(--text);font-size:.84rem;font-family:inherit;outline:none;width:100%}
+.item-row input:focus{border-color:var(--accent)}
+.item-row .amt{font-size:.82rem;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;padding-right:2px}
+.item-head{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.item-head span{display:block}
+@media(max-width:560px){
+  .item-row{grid-template-columns:1fr 1fr;grid-auto-rows:auto}
+  .item-row .amt{grid-column:1/2}
+}
+/* totals editor */
+.totals-box{background:#0b0f16;border:1px solid var(--line);border-radius:10px;padding:13px;margin-top:12px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.86rem;padding:4px 0;color:var(--muted)}
+.trow input{width:74px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:.82rem;text-align:right;font-family:inherit;outline:none}
+.trow.grand{color:var(--text);font-weight:800;font-size:1rem;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+.trow.grand .val{color:var(--green);font-variant-numeric:tabular-nums}
+/* ---------- preview ---------- */
+.preview-wrap{position:sticky;top:74px}
+.preview-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.paper-scroll{background:#1a1f27;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;max-height:calc(100vh - 170px)}
+.paper{
+  background:#fff;color:#111;width:100%;max-width:210mm;min-height:280mm;margin:0 auto;padding:14mm 14mm 10mm;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:3px;font-size:11.4px;line-height:1.5;
+  display:flex;flex-direction:column;position:relative
+}
+.p-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding-bottom:13px;border-bottom:2.5px solid #111}
+.p-brand{display:flex;gap:11px;align-items:flex-start;min-width:0}
+.p-logo{width:46px;height:46px;object-fit:contain;border-radius:6px;flex-shrink:0;display:none}
+.p-logo.show{display:block}
+.p-biz-name{font-size:16.5px;font-weight:800;letter-spacing:-.3px;line-height:1.2;word-break:break-word}
+.p-biz-meta{font-size:9.8px;color:#555;margin-top:3px;white-space:pre-line;word-break:break-word}
+.p-inv-title{text-align:right;flex-shrink:0}
+.p-inv-title .word{font-size:21px;font-weight:800;letter-spacing:2.5px;color:#111}
+.p-inv-title .num{font-size:10px;color:#666;margin-top:2px;font-family:ui-monospace,Menlo,monospace}
+.p-parties{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:13px 0;border-bottom:1px solid #ddd}
+.p-label{font-size:8.5px;text-transform:uppercase;letter-spacing:1px;color:#888;font-weight:800;margin-bottom:4px}
+.p-party strong{display:block;font-size:11.6px;line-height:1.35}
+.p-party .det{font-size:9.9px;color:#555;white-space:pre-line;margin-top:2px;word-break:break-word}
+.p-dates{display:flex;gap:22px;padding:10px 0;font-size:10px}
+.p-dates div span{color:#888;display:block;font-size:8.5px;text-transform:uppercase;letter-spacing:.8px;font-weight:800}
+.p-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:10.2px}
+.p-table th{
+  background:#f2f4f7;text-align:left;padding:7px 8px;font-size:8.6px;text-transform:uppercase;
+  letter-spacing:.7px;color:#444;border-bottom:1.5px solid #111
+}
+.p-table th.r,.p-table td.r{text-align:right}
+.p-table td{padding:7px 8px;border-bottom:1px solid #e8e8e8;vertical-align:top;word-break:break-word}
+.p-table td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+.p-totals{display:flex;justify-content:flex-end;margin-top:11px}
+.p-totals table{border-collapse:collapse;min-width:220px;font-size:10.4px}
+.p-totals td{padding:4px 8px}
+.p-totals td.lbl{color:#555}
+.p-totals td.val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p-totals tr.grand td{border-top:1.5px solid #111;padding-top:7px;font-size:13px;font-weight:800}
+.p-words{margin-top:9px;font-size:9.6px;color:#444;font-style:italic;border-top:1px dashed #ddd;padding-top:8px}
+.p-notes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:13px;font-size:9.6px;color:#444}
+.p-notes strong{display:block;font-size:8.7px;text-transform:uppercase;letter-spacing:.9px;color:#888;margin-bottom:3px}
+.p-foot{margin-top:auto;padding-top:14px;border-top:1px solid #eee;text-align:center;font-size:8.6px;color:#999}
+.p-sign{display:flex;justify-content:flex-end;margin-top:26px;font-size:9.6px;color:#555}
+.p-sign div{border-top:1px solid #999;padding-top:4px;min-width:150px;text-align:center}
+/* history modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal.show{display:flex}
+.modal-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%;max-width:640px;max-height:82vh;display:flex;flex-direction:column;overflow:hidden}
+.hist-list{overflow:auto;padding:10px}
+.hist-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);margin-bottom:8px}
+.hist-item .info{flex:1;min-width:0}
+.hist-item .info b{display:block;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-item .info small{color:var(--muted);font-size:.76rem}
+.hist-item .amt{font-weight:700;font-size:.86rem;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{text-align:center;color:var(--muted);padding:34px 20px;font-size:.88rem}
+/* toast */
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translate(-50%,120px);z-index:300;
+  background:#238636;color:#fff;padding:11px 20px;border-radius:10px;font-size:.87rem;font-weight:600;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s,opacity .3s;opacity:0;pointer-events:none
+}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.err{background:#da3633}
+/* print */
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .topbar,.form-col,.preview-tools,.modal,.toast,.paper-scroll>.hintprint{display:none!important}
+  .layout{display:block;padding:0;gap:0}
+  .paper-scroll{background:none;border:none;padding:0;max-height:none;overflow:visible}
+  .preview-wrap{position:static}
+  .paper{box-shadow:none;width:210mm;min-height:297mm;margin:0;border-radius:0;max-width:none;padding:13mm 14mm}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="mark">🧾</span>Invoice<em>Pro</em>.pk</div>
+  <div class="spacer"></div>
+  <button class="btn ghost" id="btnHistory">📚 History <span id="histCount" style="color:var(--muted)"></span></button>
+  <button class="btn ghost" id="btnNew">✨ New</button>
+  <button class="btn" id="btnSave">💾 Save</button>
+  <button class="btn green" id="btnPdf">🖨️ Download PDF</button>
+</div>
+
+<div class="layout">
+  <!-- ============ FORM ============ -->
+  <div class="form-col">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>✏️ Invoice details</h2>
+        <span style="font-size:.75rem;color:var(--muted)">Auto-saved</span>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">🏢 Your business</div>
+        <div class="logo-row">
+          <div class="logo-prev" id="logoPrev">🏢</div>
+          <div style="flex:1">
+            <input type="file" id="logoFile" accept="image/*" style="display:none">
+            <button class="btn sm" id="btnLogo">📤 Upload logo</button>
+            <button class="btn sm ghost" id="btnLogoDel" style="margin-left:6px">Remove</button>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Business name</label><input id="bizName" placeholder="Shahab Khan Designs" maxlength="60"></div>
+          <div class="field"><label>Email</label><input id="bizEmail" type="email" placeholder="you@email.com" maxlength="60"></div>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <div class="field"><label>Phone</label><input id="bizPhone" placeholder="+92 300 0000000" maxlength="30"></div>
+          <div class="field"><label>City / Country</label><input id="bizCity" placeholder="Islamabad, Pakistan" maxlength="50"></div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Address / extra info</label>
+          <textarea id="bizAddr" placeholder="Street address, NTN, website…" maxlength="220"></textarea>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">👤 Bill to (client)</div>
+        <div class="grid2">
+          <div class="field"><label>Client name</label><input id="cliName" placeholder="Acme Company" maxlength="60"></div>
+          <div class="field"><label>Client email</label><input id="cliEmail" type="email" placeholder="client@email.com" maxlength="60"></div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Client address</label>
+          <textarea id="cliAddr" placeholder="Client address…" maxlength="220"></textarea>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">📅 Invoice info</div>
+        <div class="grid3">
+          <div class="field"><label>Invoice #</label><input id="invNo" maxlength="26"></div>
+          <div class="field"><label>Date</label><input id="invDate" type="date"></div>
+          <div class="field"><label>Due date</label><input id="invDue" type="date"></div>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <div class="field"><label>Currency</label>
+            <select id="currency">
+              <option value="PKR">PKR — Pakistani Rupee</option>
+              <option value="USD">USD — US Dollar</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="GBP">GBP — Pound</option>
+              <option value="AED">AED — Dirham</option>
+              <option value="SAR">SAR — Riyal</option>
+              <option value="INR">INR — Indian Rupee</option>
+              <option value="CAD">CAD — Canadian Dollar</option>
+            </select>
+          </div>
+          <div class="field"><label>Status</label>
+            <select id="status"><option>Unpaid</option><option>Paid</option><option>Partially Paid</option><option>Draft</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">📦 Line items</div>
+        <div class="items">
+          <div class="item-row item-head">
+            <span>Description</span><span>Qty</span><span>Rate</span><span style="text-align:right">Amount</span><span></span>
+          </div>
+          <div id="itemsList"></div>
+        </div>
+        <button class="btn sm" id="btnAddItem" style="margin-top:10px">➕ Add item</button>
+
+        <div class="totals-box">
+          <div class="trow"><span>Discount</span><span><input id="discount" type="number" min="0" step="0.01" value="0"> <select id="discountType" style="padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:.78rem"><option value="%">%</option><option value="flat">flat</option></select></span></div>
+          <div class="trow"><span>Tax</span><span><input id="tax" type="number" min="0" step="0.01" value="0"> <span style="font-size:.78rem">%</span></span></div>
+          <div class="trow"><span>Shipping / other</span><span><input id="shipping" type="number" min="0" step="0.01" value="0"></span></div>
+          <div class="trow"><span>Amount paid</span><span><input id="paid" type="number" min="0" step="0.01" value="0"></span></div>
+          <div class="trow grand"><span>Balance due</span><span class="val" id="grandVal">—</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">📝 Notes</div>
+        <div class="field" style="margin-bottom:10px"><label>Payment terms / notes</label><textarea id="notes" placeholder="Payment is due within 14 days. Bank: Meezan Bank — 0123 4567 8901" maxlength="300"></textarea></div>
+        <div class="field"><label>Thank-you message</label><input id="thanks" placeholder="Thank you for your business!" maxlength="120"></div>
+      </div>
+
+      <div class="panel-body" style="display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid var(--line)">
+        <button class="btn primary" id="btnPdf2">🖨️ Download PDF</button>
+        <button class="btn" id="btnExport">⬇️ Export JSON</button>
+        <button class="btn" id="btnImport">⬆️ Import JSON</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none">
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PREVIEW ============ -->
+  <div class="preview-wrap">
+    <div class="preview-tools">
+      <strong style="font-size:.86rem">👁️ Live preview</strong>
+      <span style="font-size:.78rem;color:var(--muted)">A4 · print-ready</span>
+      <div class="spacer"></div>
+      <button class="btn sm" id="btnPdf3">🖨️ PDF</button>
+    </div>
+    <div class="paper-scroll">
+      <div class="paper" id="paper">
+        <div class="p-head">
+          <div class="p-brand">
+            <img class="p-logo" id="pLogo" alt="logo">
+            <div>
+              <div class="p-biz-name" id="pBizName">Your Business Name</div>
+              <div class="p-biz-meta" id="pBizMeta"></div>
+            </div>
+          </div>
+          <div class="p-inv-title">
+            <div class="word">INVOICE</div>
+            <div class="num" id="pInvNo">INV-0001</div>
+            <div class="num" id="pStatus" style="margin-top:4px"></div>
+          </div>
+        </div>
+
+        <div class="p-parties">
+          <div class="p-party">
+            <div class="p-label">Bill to</div>
+            <strong id="pCliName">Client Name</strong>
+            <div class="det" id="pCliDet"></div>
+          </div>
+          <div class="p-party" style="text-align:right">
+            <div class="p-label">From</div>
+            <strong id="pBizName2">Your Business</strong>
+            <div class="det" id="pBizDet2"></div>
+          </div>
+        </div>
+
+        <div class="p-dates">
+          <div><span>Invoice date</span><b id="pDate">—</b></div>
+          <div><span>Due date</span><b id="pDue">—</b></div>
+        </div>
+
+        <table class="p-table">
+          <thead><tr><th style="width:52%">Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+          <tbody id="pItems"></tbody>
+        </table>
+
+        <div class="p-totals">
+          <table>
+            <tr><td class="lbl">Subtotal</td><td class="val" id="pSub">—</td></tr>
+            <tr id="pDiscRow"><td class="lbl" id="pDiscLbl">Discount</td><td class="val" id="pDisc">—</td></tr>
+            <tr id="pTaxRow"><td class="lbl" id="pTaxLbl">Tax</td><td class="val" id="pTax">—</td></tr>
+            <tr id="pShipRow"><td class="lbl">Shipping</td><td class="val" id="pShip">—</td></tr>
+            <tr class="grand"><td>Total</td><td class="val" id="pTotal">—</td></tr>
+            <tr id="pPaidRow"><td class="lbl">Amount paid</td><td class="val" id="pPaid">—</td></tr>
+            <tr id="pBalRow"><td class="lbl"><b>Balance due</b></td><td class="val" id="pBal">—</td></tr>
+          </table>
+        </div>
+
+        <div class="p-words" id="pWords"></div>
+
+        <div class="p-notes">
+          <div><strong>Notes &amp; payment terms</strong><span id="pNotes"></span></div>
+          <div><strong>Contact</strong><span id="pContact"></span></div>
+        </div>
+
+        <div class="p-sign"><div>Authorised signature</div></div>
+        <div class="p-foot" id="pFoot">Generated with InvoicePro.pk — free invoice generator by Shahab Khan</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- history modal -->
+<div class="modal" id="histModal">
+  <div class="modal-box">
+    <div class="panel-head">
+      <h2>📚 Saved invoices</h2>
+      <button class="btn sm" id="btnCloseHist">Close</button>
+    </div>
+    <div class="hist-list" id="histList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const money = (n, cur) => {
+  const safe = isFinite(n) ? n : 0;
+  try {
+    return new Intl.NumberFormat('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}).format(safe) + ' ' + (cur || 'PKR');
+  } catch(e){ return safe.toFixed(2) + ' ' + (cur || 'PKR'); }
+};
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayISO = () => new Date().toISOString().slice(0,10);
+const addDays = (iso, d) => { const dt = new Date(iso + 'T00:00:00'); dt.setDate(dt.getDate() + d); return dt.toISOString().slice(0,10); };
+const fmtDate = iso => {
+  if (!iso) return '—';
+  const dt = new Date(iso + 'T00:00:00');
+  if (isNaN(dt)) return '—';
+  return dt.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+};
+
+let toastTimer;
+function toast(msg, isErr){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast' + (isErr ? ' err' : ''); }, 2400);
+}
+
+/* ---------- amount in words (PK lakh/crore aware) ---------- */
+const ONES = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+const TENS = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+function twoDigits(n){
+  if (n < 20) return ONES[n];
+  return TENS[Math.floor(n/10)] + (n%10 ? ' ' + ONES[n%10] : '');
+}
+function threeDigits(n){
+  const h = Math.floor(n/100), r = n%100;
+  return (h ? ONES[h] + ' Hundred' + (r ? ' ' : '') : '') + twoDigits(r);
+}
+function intToWords(n){
+  if (n === 0) return 'Zero';
+  const parts = [];
+  const crore = Math.floor(n / 10000000); n %= 10000000;
+  const lakh  = Math.floor(n / 100000);   n %= 100000;
+  const thou  = Math.floor(n / 1000);     n %= 1000;
+  if (crore) parts.push(intToWords(crore) + ' Crore');
+  if (lakh)  parts.push(twoDigits(lakh) + ' Lakh');
+  if (thou)  parts.push(twoDigits(thou) + ' Thousand');
+  if (n)     parts.push(threeDigits(n));
+  return parts.join(' ');
+}
+function amountInWords(amount, cur){
+  if (!isFinite(amount) || amount <= 0) return '';
+  const whole = Math.floor(amount);
+  const cents = Math.round((amount - whole) * 100);
+  const unit = {PKR:'Rupees', USD:'Dollars', EUR:'Euros', GBP:'Pounds', AED:'Dirhams', SAR:'Riyals', INR:'Rupees', CAD:'Dollars'}[cur] || 'Rupees';
+  let words = (cur === 'PKR' || cur === 'INR') ? intToWords(whole) : intToWords(whole);
+  let out = unit + ' ' + words;
+  if (cents > 0) out += ' and ' + twoDigits(cents) + ' Paisa';
+  return 'Amount in words: ' + out + ' only.';
+}
+
+/* ---------- state ---------- */
+const STORAGE_KEY = 'invoicepro_current_v1';
+const HISTORY_KEY = 'invoicepro_history_v1';
+let items = [];
+let logoData = '';
+
+/* ---------- items ---------- */
+function makeItem(desc, qty, rate){
+  return {desc: desc || '', qty: qty === undefined ? 1 : qty, rate: rate === undefined ? 0 : rate};
+}
+function renderItems(){
+  const list = $('itemsList');
+  list.innerHTML = '';
+  items.forEach((it, i) => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML =
+      '<input class="i-desc" placeholder="Service or product" maxlength="160" value="' + esc(it.desc) + '">' +
+      '<input class="i-qty" type="number" min="0" step="0.01" value="' + esc(it.qty) + '">' +
+      '<input class="i-rate" type="number" min="0" step="0.01" value="' + esc(it.rate) + '">' +
+      '<div class="amt">' + money(num(it.qty) * num(it.rate), currentSymbol()) + '</div>' +
+      '<button class="icon-btn" title="Remove">✕</button>';
+
+    const dIn = row.querySelector('.i-desc');
+    const qIn = row.querySelector('.i-qty');
+    const rIn = row.querySelector('.i-rate');
+    const amt = row.querySelector('.amt');
+
+    dIn.addEventListener('input', () => { items[i].desc = dIn.value; update(true); });
+    qIn.addEventListener('input', () => { items[i].qty = num(qIn.value); amt.textContent = money(num(items[i].qty)*num(items[i].rate), currentSymbol()); update(true); });
+    rIn.addEventListener('input', () => { items[i].rate = num(rIn.value); amt.textContent = money(num(items[i].qty)*num(items[i].rate), currentSymbol()); update(true); });
+    row.querySelector('button').addEventListener('click', () => {
+      if (items.length === 1) { items[0] = makeItem('', 1, 0); }
+      else { items.splice(i, 1); }
+      renderItems(); update(true);
+    });
+    list.appendChild(row);
+  });
+}
+
+/* ---------- calculations ---------- */
+function currentSymbol(){ return $('currency').value; }
+
+function computeTotals(){
+  const subtotal = items.reduce((s, it) => s + num(it.qty) * num(it.rate), 0);
+  const dRaw = num($('discount').value);
+  const dType = $('discountType').value;
+  const discount = dType === '%' ? subtotal * Math.min(Math.max(dRaw,0),100) / 100 : Math.min(Math.max(dRaw,0), subtotal);
+  const afterDisc = Math.max(subtotal - discount, 0);
+  const taxPct = Math.min(Math.max(num($('tax').value), 0), 100);
+  const tax = afterDisc * taxPct / 100;
+  const shipping = Math.max(num($('shipping').value), 0);
+  const total = afterDisc + tax + shipping;
+  const paid = Math.min(Math.max(num($('paid').value), 0), total);
+  const balance = total - paid;
+  return {subtotal, discount, dRaw, dType, taxPct, tax, shipping, total, paid, balance};
+}
+
+/* ---------- update everything ---------- */
+function update(save){
+  const cur = currentSymbol();
+
+  /* ---- preview header ---- */
+  $('pBizName').textContent = $('bizName').value.trim() || 'Your Business Name';
+  $('pBizName2').textContent = $('bizName').value.trim() || 'Your Business';
+
+  const bizMeta = [$('bizEmail').value.trim(), $('bizPhone').value.trim(), $('bizCity').value.trim()].filter(Boolean).join('  ·  ');
+  $('pBizMeta').textContent = bizMeta;
+
+  const bizDet = [$('bizAddr').value.trim()].filter(Boolean).join('\n');
+  $('pBizDet2').textContent = bizDet || bizMeta;
+
+  $('pCliName').textContent = $('cliName').value.trim() || 'Client Name';
+  $('pCliDet').textContent = [$('cliEmail').value.trim(), $('cliAddr').value.trim()].filter(Boolean).join('\n');
+
+  $('pInvNo').textContent = $('invNo').value.trim() || 'INV-0001';
+  $('pDate').textContent = fmtDate($('invDate').value);
+  $('pDue').textContent = fmtDate($('invDue').value);
+  $('pStatus').textContent = $('status').value;
+
+  /* ---- items table ---- */
+  const tb = $('pItems');
+  const rows = items.filter(it => (it.desc || '').trim() !== '' || num(it.qty) * num(it.rate) > 0);
+  if (rows.length === 0){
+    tb.innerHTML = '<tr><td colspan="4" style="color:#999;padding:16px 8px;text-align:center">Add line items on the left →</td></tr>';
+  } else {
+    tb.innerHTML = rows.map(it =>
+      '<tr><td>' + (esc(it.desc) || '<span style="color:#aaa">Item</span>') + '</td>' +
+      '<td class="r">' + esc(it.qty) + '</td>' +
+      '<td class="r">' + money(num(it.rate), cur) + '</td>' +
+      '<td class="r">' + money(num(it.qty)*num(it.rate), cur) + '</td></tr>'
+    ).join('');
+  }
+
+  /* ---- totals ---- */
+  const t = computeTotals();
+  $('pSub').textContent = money(t.subtotal, cur);
+
+  if (t.discount > 0.004){
+    $('pDiscRow').style.display = '';
+    $('pDiscLbl').textContent = 'Discount' + (t.dType === '%' ? ' (' + t.dRaw + '%)' : '');
+    $('pDisc').textContent = '− ' + money(t.discount, cur);
+  } else { $('pDiscRow').style.display = 'none'; }
+
+  if (t.tax > 0.004){
+    $('pTaxRow').style.display = '';
+    $('pTaxLbl').textContent = 'Tax (' + t.taxPct + '%)';
+    $('pTax').textContent = money(t.tax, cur);
+  } else { $('pTaxRow').style.display = 'none'; }
+
+  if (t.shipping > 0.004){ $('pShipRow').style.display = ''; $('pShip').textContent = money(t.shipping, cur); }
+  else { $('pShipRow').style.display = 'none'; }
+
+  $('pTotal').textContent = money(t.total, cur);
+
+  if (t.paid > 0.004){
+    $('pPaidRow').style.display = ''; $('pPaid').textContent = money(t.paid, cur);
+    $('pBalRow').style.display = ''; $('pBal').textContent = money(t.balance, cur);
+  } else { $('pPaidRow').style.display = 'none'; $('pBalRow').style.display = 'none'; }
+
+  $('grandVal').textContent = money(t.balance, cur);
+  $('pWords').textContent = amountInWords(t.balance > 0 ? t.balance : t.total, cur);
+
+  /* ---- notes / contact ---- */
+  $('pNotes').textContent = $('notes').value.trim() || '—';
+  $('pContact').textContent = [$('bizEmail').value.trim(), $('bizPhone').value.trim()].filter(Boolean).join('\n') || '—';
+
+  const th = $('thanks').value.trim();
+  $('pFoot').textContent = th ? th + '  ·  Generated with InvoicePro.pk' : 'Generated with InvoicePro.pk — free invoice generator by Shahab Khan';
+
+  /* ---- logo ---- */
+  const lg = $('pLogo');
+  if (logoData){ lg.src = logoData; lg.classList.add('show'); }
+  else { lg.classList.remove('show'); lg.removeAttribute('src'); }
+
+  updateHistCount();
+  if (save !== false) saveDraft();
+}
+
+/* ---------- draft persistence ---------- */
+function getState(){
+  return {
+    bizName:$('bizName').value, bizEmail:$('bizEmail').value, bizPhone:$('bizPhone').value,
+    bizCity:$('bizCity').value, bizAddr:$('bizAddr').value,
+    cliName:$('cliName').value, cliEmail:$('cliEmail').value, cliAddr:$('cliAddr').value,
+    invNo:$('invNo').value, invDate:$('invDate').value, invDue:$('invDue').value,
+    currency:$('currency').value, status:$('status').value,
+    items: items.map(it => ({desc:it.desc, qty:it.qty, rate:it.rate})),
+    discount:$('discount').value, discountType:$('discountType').value,
+    tax:$('tax').value, shipping:$('shipping').value, paid:$('paid').value,
+    notes:$('notes').value, thanks:$('thanks').value, logo: logoData
+  };
+}
+function setState(s){
+  if (!s) return;
+  const set = (id, v) => { if (v !== undefined && v !== null) $(id).value = v; };
+  set('bizName', s.bizName); set('bizEmail', s.bizEmail); set('bizPhone', s.bizPhone);
+  set('bizCity', s.bizCity); set('bizAddr', s.bizAddr);
+  set('cliName', s.cliName); set('cliEmail', s.cliEmail); set('cliAddr', s.cliAddr);
+  set('invNo', s.invNo); set('invDate', s.invDate); set('invDue', s.invDue);
+  if (s.currency) $('currency').value = s.currency;
+  if (s.status) $('status').value = s.status;
+  set('discount', s.discount); if (s.discountType) $('discountType').value = s.discountType;
+  set('tax', s.tax); set('shipping', s.shipping); set('paid', s.paid);
+  set('notes', s.notes); set('thanks', s.thanks);
+  logoData = s.logo || '';
+  items = Array.isArray(s.items) && s.items.length
+    ? s.items.map(it => makeItem(it.desc, num(it.qty), num(it.rate)))
+    : [makeItem('', 1, 0)];
+  renderItems();
+  refreshLogoUI();
+}
+function saveDraft(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(getState())); } catch(e){}
+}
+function loadDraft(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { setState(JSON.parse(raw)); return true; }
+  } catch(e){}
+  return false;
+}
+
+/* ---------- history ---------- */
+function getHistory(){
+  try { const raw = localStorage.getItem(HISTORY_KEY); const arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; }
+  catch(e){ return []; }
+}
+function setHistory(arr){
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch(e){ toast('Storage full — remove old invoices', true); }
+}
+function updateHistCount(){
+  const n = getHistory().length;
+  $('histCount').textContent = n ? '(' + n + ')' : '';
+}
+function nextInvoiceNumber(){
+  const hist = getHistory();
+  const year = new Date().getFullYear();
+  let max = 0;
+  hist.forEach(h => {
+    const m = String(h.invNo || '').match(/(\d+)\s*$/);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  const cur = String($('invNo').value || '').match(/(\d+)\s*$/);
+  if (cur) max = Math.max(max, parseInt(cur[1], 10));
+  return 'INV-' + year + '-' + String(max + 1).padStart(4, '0');
+}
+function saveInvoice(){
+  const st = getState();
+  const total = computeTotals().total;
+  const hist = getHistory();
+  const rec = {
+    id: 'inv_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+    invNo: st.invNo || 'INV',
+    cliName: st.cliName || 'Client',
+    date: st.invDate || todayISO(),
+    currency: st.currency,
+    total: total
+  };
+  /* replace if same invoice number exists */
+  const idx = hist.findIndex(h => h.invNo === rec.invNo && rec.invNo);
+  if (idx >= 0){ rec.id = hist[idx].id; hist[idx] = rec; } else { hist.unshift(rec); }
+  if (hist.length > 60) hist.length = 60;
+  setHistory(hist);
+  try { localStorage.setItem('invoicepro_state_' + rec.id, JSON.stringify(st)); } catch(e){}
+  updateHistCount();
+  toast('✅ Invoice ' + rec.invNo + ' saved');
+}
+function openHistory(){
+  const hist = getHistory();
+  const box = $('histList');
+  if (!hist.length){
+    box.innerHTML = '<div class="empty">No saved invoices yet.<br>Click <b>💾 Save</b> to keep one here.</div>';
+  } else {
+    box.innerHTML = hist.map(h =>
+      '<div class="hist-item" data-id="' + esc(h.id) + '">' +
+        '<div class="info"><b>' + esc(h.invNo) + ' — ' + esc(h.cliName) + '</b>' +
+        '<small>' + esc(fmtDate(h.date)) + '</small></div>' +
+        '<div class="amt">' + money(num(h.total), h.currency) + '</div>' +
+        '<button class="btn sm" data-act="load">Open</button>' +
+        '<button class="icon-btn" data-act="del" title="Delete">✕</button>' +
+      '</div>'
+    ).join('');
+
+    box.querySelectorAll('.hist-item').forEach(el => {
+      const id = el.getAttribute('data-id');
+      el.querySelector('[data-act="load"]').addEventListener('click', () => {
+        try {
+          const raw = localStorage.getItem('invoicepro_state_' + id);
+          if (!raw){ toast('Could not find that invoice', true); return; }
+          setState(JSON.parse(raw));
+          update();
+          $('histModal').classList.remove('show');
+          toast('📂 Invoice loaded');
+        } catch(e){ toast('Could not load invoice', true); }
+      });
+      el.querySelector('[data-act="del"]').addEventListener('click', () => {
+        const arr = getHistory().filter(h => h.id !== id);
+        setHistory(arr);
+        try { localStorage.removeItem('invoicepro_state_' + id); } catch(e){}
+        openHistory(); updateHistCount();
+        toast('🗑️ Deleted');
+      });
+    });
+  }
+  $('histModal').classList.add('show');
+}
+
+/* ---------- logo ---------- */
+function refreshLogoUI(){
+  const prev = $('logoPrev');
+  if (logoData){ prev.innerHTML = '<img src="' + logoData.replace(/"/g,'&quot;') + '" alt="logo">'; }
+  else { prev.textContent = '🏢'; }
+}
+
+/* ---------- new invoice ---------- */
+function newInvoice(){
+  items = [makeItem('', 1, 0)];
+  logoData = '';
+  ['bizName','bizEmail','bizPhone','bizCity','bizAddr','cliName','cliEmail','cliAddr','notes','thanks'].forEach(id => { $(id).value = ''; });
+  $('discount').value = 0; $('discountType').value = '%';
+  $('tax').value = 0; $('shipping').value = 0; $('paid').value = 0;
+  $('invDate').value = todayISO();
+  $('invDue').value = addDays(todayISO(), 14);
+  $('status').value = 'Unpaid';
+  $('invNo').value = nextInvoiceNumber();
+  renderItems(); refreshLogoUI(); update();
+  toast('✨ New invoice started');
+}
+
+/* ---------- PDF ---------- */
+function downloadPdf(){
+  toast('🖨️ Choose "Save as PDF" in the print dialog');
+  setTimeout(() => window.print(), 320);
+}
+
+/* ---------- export / import ---------- */
+function exportJson(){
+  const st = getState();
+  const blob = new Blob([JSON.stringify(st, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (($('invNo').value || 'invoice').replace(/[^\w\-]+/g,'_')) + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('⬇️ JSON exported');
+}
+function importJson(file){
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const obj = JSON.parse(r.result);
+      if (typeof obj !== 'object' || obj === null) throw new Error('bad');
+      setState(obj); update();
+      toast('⬆️ Invoice imported');
+    } catch(e){ toast('❌ Invalid JSON file', true); }
+  };
+  r.onerror = () => toast('❌ Could not read file', true);
+  r.readAsText(file);
+}
+
+/* ---------- wiring ---------- */
+['bizName','bizEmail','bizPhone','bizCity','bizAddr','cliName','cliEmail','cliAddr',
+ 'invNo','invDate','invDue','currency','status','discount','discountType','tax',
+ 'shipping','paid','notes','thanks'].forEach(id => {
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener('input', () => update());
+  el.addEventListener('change', () => { if (id === 'currency') renderItems(); update(); });
+});
+
+$('btnAddItem').addEventListener('click', () => {
+  items.push(makeItem('', 1, 0));
+  renderItems(); update();
+  const rows = $('itemsList').querySelectorAll('.item-row');
+  if (rows.length) rows[rows.length-1].querySelector('.i-desc').focus();
+});
+$('btnLogo').addEventListener('click', () => $('logoFile').click());
+$('logoFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (f.size > 1024 * 1024){ toast('⚠️ Please use an image under 1 MB', true); return; }
+  const r = new FileReader();
+  r.onload = () => { logoData = String(r.result); refreshLogoUI(); update(); toast('🖼️ Logo added'); };
+  r.onerror = () => toast('❌ Could not read image', true);
+  r.readAsDataURL(f);
+});
+$('btnLogoDel').addEventListener('click', () => { logoData = ''; $('logoFile').value = ''; refreshLogoUI(); update(); toast('Logo removed'); });
+$('btnSave').addEventListener('click', saveInvoice);
+$('btnNew').addEventListener('click', newInvoice);
+$('btnPdf').addEventListener('click', downloadPdf);
+$('btnPdf2').addEventListener('click', downloadPdf);
+$('btnPdf3').addEventListener('click', downloadPdf);
+$('btnHistory').addEventListener('click', openHistory);
+$('btnCloseHist').addEventListener('click', () => $('histModal').classList.remove('show'));
+$('histModal').addEventListener('click', e => { if (e.target === $('histModal')) $('histModal').classList.remove('show'); });
+$('btnExport').addEventListener('click', exportJson);
+$('btnImport').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', e => { importJson(e.target.files && e.target.files[0]); e.target.value = ''; });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p'){ e.preventDefault(); downloadPdf(); }
+  if (e.key === 'Escape') $('histModal').classList.remove('show');
+});
+
+/* ---------- boot ---------- */
+(function boot(){
+  items = [makeItem('', 1, 0)];
+  const had = loadDraft();
+  if (!had){
+    $('invDate').value = todayISO();
+    $('invDue').value = addDays(todayISO(), 14);
+    $('invNo').value = nextInvoiceNumber();
+    $('bizName').value = 'Shahab Khan';
+    $('bizEmail').value = 'shahabkhanprofessional@gmail.com';
+    $('bizCity').value = 'Islamabad, Pakistan';
+    $('notes').value = 'Payment due within 14 days. Bank transfer preferred.';
+    items = [
+      makeItem('Website design & development', 1, 45000),
+      makeItem('Monthly maintenance', 1, 5000)
+    ];
+  } else if (!items.length){ items = [makeItem('', 1, 0)]; }
+  renderItems();
+  refreshLogoUI();
+  update(false);
+})();
+})();
+</script>
+</body>
+</html>
